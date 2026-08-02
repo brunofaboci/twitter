@@ -1,0 +1,26 @@
+# Contexto de build deste Dockerfile: apps/app-api.
+
+.git
+.gitignore
+
+# Instaladas no proprio build.
+/vendor/bundle
+
+# Gerados em runtime.
+/log/*
+/tmp/*
+!/log/.keep
+!/tmp/.keep
+/tmp/pids/*
+!/tmp/pids/.keep
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+/config/master.key
+/config/credentials/*.key
+
+# Cache de ferramentas
+.rubocop-http*
+.byebug_history

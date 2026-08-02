@@ -1,0 +1,40 @@
+.node {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 150px;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-node);
+  border: 2px solid var(--role, var(--color-border-strong));
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-node);
+}
+
+.node__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 700;
+}
+
+.node__meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* A cor entra por --role para que a regra de borda acima seja uma so. */
+.node--client {
+  --role: var(--role-client);
+}
+
+.node--edge {
+  --role: var(--role-edge);
+}
+
+.node--compute {
+  --role: var(--role-compute);
+}
+
+.node--stateful {
+  --role: var(--role-stateful);
+}

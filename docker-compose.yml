@@ -1,0 +1,134 @@
+name: twitter
+
+# Ambiente de desenvolvimento completo em containers. O codigo entra por bind
+# mount, entao editar no host recarrega dentro do container.
+#
+# Producao: docker-compose.prod.yml.
+
+x-api-env: &api-env
+  # Dentro da rede do compose valem as portas internas dos servicos, nao as
+  # publicadas no host (27020/6381).
+  #
+  # `replicaSet=rs0` nao e opcional: transacao multi-documento exige replica
+  # set, e o grafo de follows grava duas colecoes numa transacao.
+  MONGODB_URI: mongodb://mongo:27017/twitter_development?replicaSet=rs0
+  MONGODB_URI_TEST: mongodb://mongo:27017/twitter_test?replicaSet=rs0
+  # db 0 guarda as timelines materializadas; db 1 e das filas do Sidekiq.
+  REDIS_URL: redis://redis:6379/0
+  SIDEKIQ_REDIS_URL: redis://redis:6379/1
+  REDIS_POOL_SIZE: 10
+  SIDEKIQ_CONCURRENCY: 10
+  RAILS_MAX_THREADS: 5
+  CORS_ORIGINS: http://localhost:${WEB_PORT:-5175}
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-troque-em-producao}
+  # O Vite repassa /api com changeOrigin, entao o Host que chega e "api:3000".
+  RAILS_DEV_HOSTS: api
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: twitter-mongo
+    # Replica set de no unico, ja em desenvolvimento: `mongod` standalone nao
+    # suporta transacao multi-documento. --bind_ip_all para que api e worker
+    # alcancem o container pela rede do compose.
+    command: mongod --replSet rs0 --bind_ip_all
+    # 27017 costuma estar ocupada por um Mongo local; a publicada aqui e so
+    # para inspecao a partir do host.
+    ports:
+      - "${MONGO_PORT:-27020}:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      # O replica set se auto-inicializa aqui, em vez de num container de init:
+      # a primeira execucao cai no catch e chama rs.initiate; as seguintes so
+      # verificam o estado.
+      #
+      # E o que se verifica e PRIMARY (myState 1), nao so que a porta abriu —
+      # um replica set que aceita conexao mas ainda nao elegeu primario deixa a
+      # api subir e falhar na primeira escrita.
+      #
+      # O membro e anunciado como `mongo:27017`, o nome do servico. E por isso
+      # que o cluster nao e alcancavel a partir do host sem directConnection, e
+      # o motivo de o projeto rodar so em container.
+      test: >
+        mongosh --quiet --eval "try { rs.status() } catch (e) {
+        rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }
+        quit(rs.status().myState === 1 ? 0 : 1)"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: twitter-redis
+    command: redis-server --appendonly yes
+    ports:
+      - "${REDIS_PORT:-6381}:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/app-api
+      target: development
+    image: twitter-api:dev
+    container_name: twitter-api
+    environment: *api-env
+    ports:
+      - "${API_PORT:-3002}:3000"
+    volumes:
+      - ./apps/app-api:/rails
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    build:
+      context: ./apps/app-api
+      target: development
+    image: twitter-api:dev
+    container_name: twitter-worker
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    environment: *api-env
+    volumes:
+      - ./apps/app-api:/rails
+    depends_on:
+      # Espera os indices: quem roda db:mongoid:create_indexes e o entrypoint
+      # do servico api.
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/app-web/Dockerfile
+      target: development
+    image: twitter-web:dev
+    container_name: twitter-web
+    environment:
+      VITE_API_PROXY_TARGET: http://api:3000
+    ports:
+      - "${WEB_PORT:-5175}:5173"
+    # So o app: /app/node_modules vem da imagem e nao pode ser encoberto pelo
+    # node_modules do host (arquitetura e binarios podem divergir).
+    volumes:
+      - ./apps/app-web:/app/apps/app-web
+    depends_on:
+      - api
+
+volumes:
+  mongo-data:
+  redis-data:

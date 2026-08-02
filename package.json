@@ -1,0 +1,19 @@
+{
+  "name": "twitter",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Monorepo do clone de feed do Twitter/X: app-web (React) + app-api (Rails API-only + MongoDB)",
+  "workspaces": [
+    "apps/app-web"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "web:dev": "npm run dev --workspace app-web",
+    "web:build": "npm run build --workspace app-web",
+    "web:lint": "npm run lint --workspace app-web",
+    "services:up": "docker compose up -d",
+    "services:down": "docker compose down"
+  }
+}

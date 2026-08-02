@@ -1,0 +1,96 @@
+name: twitter-prod
+
+# Sobe os alvos `production` das duas imagens: Rails sem gems de dev e sem
+# toolchain de compilacao, front estatico servido por nginx.
+#
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Front em http://localhost:8081 (nginx faz o proxy de /api para a API, entao
+# a API nao precisa publicar porta).
+
+x-api-env: &api-env
+  MONGODB_URI: mongodb://mongo:27017/twitter_production?replicaSet=rs0
+  REDIS_URL: redis://redis:6379/0
+  SIDEKIQ_REDIS_URL: redis://redis:6379/1
+  REDIS_POOL_SIZE: 10
+  SIDEKIQ_CONCURRENCY: 10
+  RAILS_MAX_THREADS: 5
+  JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET no ambiente}
+  SECRET_KEY_BASE: ${SECRET_KEY_BASE:?defina SECRET_KEY_BASE no ambiente}
+  # Nao ha TLS terminando na frente deste compose. Numa infra real com load
+  # balancer HTTPS, remova as duas linhas e deixe o padrao (ligado).
+  RAILS_ASSUME_SSL: "false"
+  RAILS_FORCE_SSL: "false"
+
+services:
+  mongo:
+    image: mongo:8
+    # Replica set de no unico, igual ao compose de dev: e o minimo que suporta
+    # transacao. Numa infra real seriam tres membros em maquinas distintas.
+    command: mongod --replSet rs0 --bind_ip_all
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: >
+        mongosh --quiet --eval "try { rs.status() } catch (e) {
+        rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] }) }
+        quit(rs.status().myState === 1 ? 0 : 1)"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/app-api
+      target: production
+    image: twitter-api:prod
+    environment: *api-env
+    depends_on:
+      mongo:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:3000/up"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 30s
+
+  worker:
+    build:
+      context: ./apps/app-api
+      target: production
+    image: twitter-api:prod
+    command: bundle exec sidekiq -C config/sidekiq.yml
+    environment: *api-env
+    depends_on:
+      api:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/app-web/Dockerfile
+      target: production
+    image: twitter-web:prod
+    ports:
+      - "${WEB_PROD_PORT:-8081}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  mongo-data:
+  redis-data:

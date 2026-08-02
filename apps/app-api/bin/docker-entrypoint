@@ -1,0 +1,14 @@
+#!/bin/bash -e
+
+# Um container morto sem shutdown limpo deixa o pid do Puma para tras e o
+# proximo boot recusa a subir.
+rm -f "${APP_ROOT:-/rails}/tmp/pids/server.pid"
+
+# No Mongo nao ha schema a preparar: colecao nasce no primeiro insert. O que
+# precisa de um passo explicito sao os indices, declarados nos modelos. So o
+# processo web os aplica, senao os dois containers correm a mesma criacao junto.
+if [ "${1}" = "bin/rails" ] && [ "${2}" = "server" ]; then
+  ./bin/rails db:mongoid:create_indexes
+fi
+
+exec "${@}"

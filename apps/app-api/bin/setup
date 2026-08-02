@@ -1,0 +1,22 @@
+#!/usr/bin/env ruby
+require "fileutils"
+
+APP_ROOT = File.expand_path("..", __dir__)
+
+def system!(*args)
+  system(*args, exception: true)
+end
+
+# Preparar o ambiente aqui e so instalar gems e limpar temporarios: nao ha
+# `db:prepare`, porque no Mongo nao existe schema a criar — a colecao nasce no
+# primeiro insert e os indices sao aplicados pelo bin/docker-entrypoint.
+#
+# Quem sobe o ambiente e o docker compose (ver o Makefile na raiz); este script
+# existe para o bin/ci e para comandos pontuais dentro do container.
+FileUtils.chdir APP_ROOT do
+  puts "== Installing dependencies =="
+  system("bundle check") || system!("bundle install")
+
+  puts "\n== Removing old logs and tempfiles =="
+  system! "bin/rails log:clear tmp:clear"
+end

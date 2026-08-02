@@ -1,0 +1,23 @@
+# Contexto de build do apps/app-web/Dockerfile (a raiz do monorepo).
+
+.git
+.gitignore
+
+# Instaladas no proprio build.
+node_modules
+apps/app-web/node_modules
+apps/app-web/dist
+
+# O build do front nao precisa da API.
+apps/app-api
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+docs
+Makefile
+README.md
+.claude
+.ruby-lsp

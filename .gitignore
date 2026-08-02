@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+apps/app-api/vendor/bundle/
+
+# Build
+dist/
+apps/app-web/dist/
+
+# Logs e temporarios
+*.log
+apps/app-api/log/*
+apps/app-api/tmp/*
+!apps/app-api/log/.keep
+!apps/app-api/tmp/.keep
+
+# Ambiente
+.env
+.env.*
+!.env.example
+
+# Credenciais do Rails
+apps/app-api/config/master.key
+apps/app-api/config/credentials/*.key
+
+# Editores / SO
+.DS_Store
+.idea/
+.ruby-lsp/
+*.swp

@@ -1,0 +1,81 @@
+/*
+ * Design system do projeto — os valores saem do simulador de design de
+ * sistemas que serve de referencia visual (canvas azul, cards navy, rotulos
+ * em monoespacada).
+ *
+ * Regra pratica: componente nao escreve cor literal, so token. Trocar o tema
+ * inteiro deve ser trocar este arquivo.
+ */
+
+:root {
+  /* --- Superficie --------------------------------------------------------
+   * O fundo e o "canvas" azul; cards e nos flutuam sobre ele em navy. A grade
+   * e desenhada com background-image em .app-canvas (ver index.css).
+   */
+  --color-canvas: #1c4ad9;
+  --color-canvas-grid: rgba(255, 255, 255, 0.07);
+  --color-surface: #13307d;
+  --color-surface-raised: #1a3e97;
+  --color-node: rgba(64, 120, 235, 0.35);
+  --color-border: rgba(150, 183, 255, 0.38);
+  --color-border-strong: rgba(190, 213, 255, 0.65);
+
+  /* --- Texto ------------------------------------------------------------- */
+  --color-text: #ffffff;
+  --color-text-muted: #c3d3ff;
+  --color-text-inverse: #12275f;
+
+  /* --- Papel de cada peca da arquitetura ---------------------------------
+   * A cor da borda de um no diz o que ele e, nao qual e ele: cliente, borda
+   * da rede, computacao sem estado, ou peca com estado. E o codigo de cores
+   * usado no diagrama do sistema.
+   */
+  --role-client: #93b4f7;
+  --role-edge: #c084fc; /* load balancer */
+  --role-compute: #22c55e; /* app server, worker */
+  --role-stateful: #f97316; /* fila, cache, banco */
+
+  /* --- Sinalizacao ------------------------------------------------------- */
+  --color-danger: #f87171;
+  --color-danger-surface: rgba(248, 113, 113, 0.16);
+
+  /* --- Chips e pills -----------------------------------------------------
+   * Chip: rotulo de assunto, quase preto (fan-out, caching, sharding...).
+   * Pill: rotulo de aresta entre dois nos, branco (REQ, ASYNC, WORK...).
+   */
+  --chip-bg: #0a0f1f;
+  --chip-text: #ffffff;
+  --pill-bg: #ffffff;
+  --pill-text: #1d4ed8;
+
+  /* --- Tipografia --------------------------------------------------------
+   * Monoespacada para tudo que rotula infraestrutura (titulos, nos, chips);
+   * sans para texto corrido.
+   */
+  --font-mono: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular,
+    Menlo, Consolas, monospace;
+  --font-sans: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  --text-xs: 0.6875rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.75rem;
+
+  /* --- Espacamento, raio e elevacao -------------------------------------- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  --shadow-node: 0 8px 24px rgba(6, 20, 62, 0.35);
+
+  color-scheme: dark;
+}

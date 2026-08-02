@@ -1,0 +1,53 @@
+# Configuracao do banco. Ocupa o lugar que o config/database.yml ocuparia numa
+# aplicacao ActiveRecord, e vale reparar no que sumiu:
+#
+# - nao ha `adapter`: o Mongo tem um driver so
+# - nao ha `database:` separado do resto; o nome da base vai no fim da URI
+# - nao ha migrations nem schema.rb; a estrutura vive nos modelos, e os indices
+#   sao aplicados por `bin/rails db:mongoid:create_indexes`
+#
+# A URI inclui `replicaSet=rs0` porque transacao multi-documento nao existe em
+# `mongod` standalone, e o grafo de follows (escrita dupla) vai depender dela.
+# Ver docs/architecture.md.
+#
+# Repare nos dois blocos `options` de cada ambiente, que sao coisas diferentes:
+# o de dentro de `clients.default` sao opcoes do driver (conexao), e o de fora
+# sao opcoes do Mongoid (comportamento dos modelos). Trocar um pelo outro nao
+# quebra o boot — a opcao e apenas ignorada com um aviso no log.
+client_options: &client_options
+  # Mesmo raciocinio do `pool:` de um banco relacional: as conexoes precisam
+  # cobrir as threads do Puma e, quando api e Sidekiq dividem processo, tambem
+  # a concorrencia do worker.
+  max_pool_size: <%= ENV.fetch("RAILS_MAX_THREADS", 5).to_i + ENV.fetch("SIDEKIQ_CONCURRENCY", 0).to_i %>
+
+mongoid_options: &mongoid_options
+  # `find` sem resultado levanta Mongoid::Errors::DocumentNotFound, que o
+  # Api::V1::BaseController traduz em 404. Com false, `find` devolveria nil.
+  raise_not_found_error: true
+
+development:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_URI", "mongodb://localhost:27017/twitter_development?replicaSet=rs0") %>
+      options:
+        <<: *client_options
+  options:
+    <<: *mongoid_options
+
+test:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_URI_TEST", "mongodb://localhost:27017/twitter_test?replicaSet=rs0") %>
+      options:
+        <<: *client_options
+  options:
+    <<: *mongoid_options
+
+production:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_URI") %>
+      options:
+        <<: *client_options
+  options:
+    <<: *mongoid_options

@@ -1,0 +1,7 @@
+:concurrency: <%= ENV.fetch("SIDEKIQ_CONCURRENCY", 10) %>
+
+:queues:
+  # Fan-out de tweets para as timelines dos seguidores: alta prioridade,
+  # e o que mantem o feed proximo do tempo real.
+  - [fanout, 5]
+  - [default, 1]
