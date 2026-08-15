@@ -5,6 +5,9 @@ export interface User {
   avatarUrl: string | null
 }
 
+/** Espelha `Tweet::MAX_BODY_LENGTH` no app-api. */
+export const MAX_TWEET_LENGTH = 280
+
 export interface Tweet {
   id: string
   authorId: string
@@ -12,6 +15,16 @@ export interface Tweet {
   /** Maximo de 280 caracteres, validado tambem no servidor. */
   body: string
   createdAt: string
+
+  /**
+   * Metricas de engajamento. Opcionais de proposito: a API ainda nao as
+   * produz, e nada no desenho atual as persiste — hoje vem do mock. Quando
+   * existirem, viram obrigatorias aqui.
+   */
+  replyCount?: number
+  retweetCount?: number
+  likeCount?: number
+  liked?: boolean
 }
 
 /**

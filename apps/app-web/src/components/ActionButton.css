@@ -1,0 +1,51 @@
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  transition: color 120ms ease;
+}
+
+.action__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin: -6px;
+  border-radius: var(--radius-pill);
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+
+.action:hover,
+.action--active {
+  color: var(--action);
+}
+
+.action:hover .action__icon {
+  background: var(--action-soft);
+}
+
+/* A cor entra por variavel para que as regras acima sejam uma so por estado —
+   mesmo padrao de --role em PipelineNode.css. */
+.action--reply,
+.action--share {
+  --action: var(--color-accent);
+  --action-soft: var(--color-accent-soft);
+}
+
+.action--retweet {
+  --action: var(--color-retweet);
+  --action-soft: var(--color-retweet-soft);
+}
+
+.action--like {
+  --action: var(--color-like);
+  --action-soft: var(--color-like-soft);
+}

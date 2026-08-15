@@ -1,46 +1,71 @@
-.home {
-  max-width: 960px;
-  margin: 0 auto;
-  padding: var(--space-8) var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-6);
-}
-
+/* O cabecalho acompanha a rolagem; o desfoque atras dele e o que deixa o
+   conteudo passar por baixo sem virar sopa. */
 .home__header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: color-mix(in srgb, var(--color-canvas) 85%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-border);
 }
 
-.home__header h1 {
+.home__title {
+  padding: var(--space-3) var(--space-4);
   font-size: var(--text-xl);
+  font-weight: 700;
 }
 
-.home__subjects {
+.home__tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
 }
 
-.home__requirements {
-  margin: 0;
-  padding-left: var(--space-4);
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+.home__tab {
+  flex: 1;
+  position: relative;
+  padding: var(--space-4) var(--space-2);
+  text-align: center;
+  font-size: var(--text-md);
   color: var(--color-text-muted);
 }
 
-.home__pipeline {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-3);
+.home__tab--active {
+  color: var(--color-text);
+  font-weight: 700;
 }
 
-.home__pipeline-step {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
+/* A barrinha azul sob a aba ativa. */
+.home__tab--active::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  width: 56px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+}
+
+.home__tab[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.home__status {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--color-text-muted);
+}
+
+.home__retry {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.home__retry:hover {
+  background: var(--color-surface-hover);
 }

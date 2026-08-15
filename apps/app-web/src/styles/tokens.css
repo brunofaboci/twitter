@@ -1,7 +1,5 @@
 /*
- * Design system do projeto — os valores saem do simulador de design de
- * sistemas que serve de referencia visual (canvas azul, cards navy, rotulos
- * em monoespacada).
+ * Design system do projeto — tema "Dim" do X.
  *
  * Regra pratica: componente nao escreve cor literal, so token. Trocar o tema
  * inteiro deve ser trocar este arquivo.
@@ -9,58 +7,98 @@
 
 :root {
   /* --- Superficie --------------------------------------------------------
-   * O fundo e o "canvas" azul; cards e nos flutuam sobre ele em navy. A grade
-   * e desenhada com background-image em .app-canvas (ver index.css).
+   * Fundo liso. O feed e uma coluna de tweets separados por hairline, nao
+   * cards flutuando — por isso `--color-border` e discreto e aparece muito.
+   * `--color-surface` e a superficie elevada dos modulos da coluna direita.
    */
-  --color-canvas: #1c4ad9;
-  --color-canvas-grid: rgba(255, 255, 255, 0.07);
-  --color-surface: #13307d;
-  --color-surface-raised: #1a3e97;
-  --color-node: rgba(64, 120, 235, 0.35);
-  --color-border: rgba(150, 183, 255, 0.38);
-  --color-border-strong: rgba(190, 213, 255, 0.65);
+  --color-canvas: #15202b;
+  --color-surface: #1e2732;
+  --color-surface-hover: rgba(255, 255, 255, 0.03);
+  --color-border: #38444d;
+  --color-border-strong: #536471;
 
   /* --- Texto ------------------------------------------------------------- */
-  --color-text: #ffffff;
-  --color-text-muted: #c3d3ff;
-  --color-text-inverse: #12275f;
+  --color-text: #f7f9f9;
+  --color-text-muted: #8b98a5;
+  --color-text-inverse: #0f1419;
+
+  /* --- Acento e acoes do tweet -------------------------------------------
+   * Cada acao tem a sua cor e a versao suave, que e o disco de hover atras do
+   * icone. Responder herda o acento; retuitar e curtir tem cor propria.
+   */
+  --color-accent: #1d9bf0;
+  --color-accent-hover: #1a8cd8;
+  --color-accent-soft: rgba(29, 155, 240, 0.1);
+  --color-like: #f91880;
+  --color-like-soft: rgba(249, 24, 128, 0.1);
+  --color-retweet: #00ba7c;
+  --color-retweet-soft: rgba(0, 186, 124, 0.1);
+
+  /* --- Sinalizacao ------------------------------------------------------- */
+  --color-danger: #f4212e;
+  --color-danger-surface: rgba(244, 33, 46, 0.16);
+  --color-warning: #ffd400;
+
+  /* --- Avatar sem imagem -------------------------------------------------
+   * Quatro tons escolhidos por hash do nome, so para as iniciais nao ficarem
+   * todas iguais. Continua sendo token, nao cor literal no componente.
+   */
+  --avatar-tint-a: #7856ff;
+  --avatar-tint-b: #00ba7c;
+  --avatar-tint-c: #f91880;
+  --avatar-tint-d: #ff7a00;
 
   /* --- Papel de cada peca da arquitetura ---------------------------------
-   * A cor da borda de um no diz o que ele e, nao qual e ele: cliente, borda
-   * da rede, computacao sem estado, ou peca com estado. E o codigo de cores
-   * usado no diagrama do sistema.
+   * Sobrevive a troca de tema: e o codigo de cores do diagrama de fan-out, que
+   * agora vive na coluna direita. A cor da borda diz o *papel* do no —
+   * cliente, borda da rede, computacao sem estado, peca com estado — nao qual
+   * peca ele e.
    */
   --role-client: #93b4f7;
   --role-edge: #c084fc; /* load balancer */
   --role-compute: #22c55e; /* app server, worker */
   --role-stateful: #f97316; /* fila, cache, banco */
 
-  /* --- Sinalizacao ------------------------------------------------------- */
-  --color-danger: #f87171;
-  --color-danger-surface: rgba(248, 113, 113, 0.16);
+  /* --- Grade do diagrama -------------------------------------------------
+   * Era o fundo do app inteiro no tema anterior. Ficou so no painel de
+   * arquitetura, que e onde ela quer dizer alguma coisa.
+   */
+  --color-grid: rgba(255, 255, 255, 0.05);
+  --color-node: rgba(29, 155, 240, 0.08);
 
   /* --- Chips e pills -----------------------------------------------------
-   * Chip: rotulo de assunto, quase preto (fan-out, caching, sharding...).
-   * Pill: rotulo de aresta entre dois nos, branco (REQ, ASYNC, WORK...).
+   * Chip: rotulo de assunto (fan-out, caching, sharding...).
+   * Pill: rotulo de aresta entre dois nos (REQ, ASYNC, WORK...).
    */
-  --chip-bg: #0a0f1f;
-  --chip-text: #ffffff;
-  --pill-bg: #ffffff;
-  --pill-text: #1d4ed8;
+  --chip-bg: #0f1419;
+  --chip-text: #f7f9f9;
+  --pill-bg: #f7f9f9;
+  --pill-text: #0f1419;
 
   /* --- Tipografia --------------------------------------------------------
-   * Monoespacada para tudo que rotula infraestrutura (titulos, nos, chips);
-   * sans para texto corrido.
+   * Sans em tudo que e produto — o X nao tem monoespacada em lugar nenhum. A
+   * mono sobrou para o diagrama, onde ela rotula infraestrutura.
    */
+  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+    sans-serif;
   --font-mono: ui-monospace, 'JetBrains Mono', 'Fira Code', SFMono-Regular,
     Menlo, Consolas, monospace;
-  --font-sans: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
   --text-xs: 0.6875rem;
   --text-sm: 0.8125rem;
   --text-md: 0.9375rem;
   --text-lg: 1.125rem;
-  --text-xl: 1.75rem;
+  --text-xl: 1.3125rem;
+  --text-2xl: 1.75rem;
+
+  /* --- Colunas -----------------------------------------------------------
+   * As tres larguras do shell. A trilha e a nav colapsada em icones, quando a
+   * janela nao comporta os rotulos.
+   */
+  --nav-width: 275px;
+  --nav-width-rail: 88px;
+  --feed-width: 600px;
+  --aside-width: 350px;
 
   /* --- Espacamento, raio e elevacao -------------------------------------- */
   --space-1: 0.25rem;
@@ -72,10 +110,10 @@
 
   --radius-sm: 6px;
   --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-lg: 16px;
   --radius-pill: 999px;
 
-  --shadow-node: 0 8px 24px rgba(6, 20, 62, 0.35);
+  --shadow-node: 0 8px 24px rgba(0, 0, 0, 0.25);
 
   color-scheme: dark;
 }

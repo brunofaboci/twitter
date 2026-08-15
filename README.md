@@ -109,6 +109,10 @@ chaves de shard. A autenticacao, os endpoints e o `FanoutJob` ainda nao existem
 [config/routes.rb](apps/app-api/config/routes.rb) e na secao "Estado do codigo"
 de [docs/architecture.md](docs/architecture.md).
 
-O design system do front (canvas azul, cards navy, rotulos em monoespacada,
-cor de borda por papel do no) esta em
+A `/home` ja e a home do Twitter — nav lateral, composer de 280 caracteres e
+feed com scroll infinito por cursor — mas rodando sobre dados de mentira,
+isolados em `features/timeline/api.ts`. O material do exercicio (requisitos e o
+diagrama do fan-out) ficou na coluna da direita.
+
+O design system do front esta em
 [apps/app-web/src/styles/tokens.css](apps/app-web/src/styles/tokens.css).

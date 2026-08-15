@@ -1,0 +1,80 @@
+/* Sem card flutuante: no X um tweet e uma linha da coluna, separada por
+   hairline. E o que faz o feed parecer continuo. */
+.tweet {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.tweet:hover {
+  background: var(--color-surface-hover);
+}
+
+.tweet__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tweet__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-md);
+}
+
+.tweet__name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tweet__handle,
+.tweet__sep,
+.tweet__time {
+  color: var(--color-text-muted);
+}
+
+.tweet__handle {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tweet__time {
+  white-space: nowrap;
+}
+
+.tweet__more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.tweet__more:hover {
+  color: var(--color-accent);
+  background: var(--color-accent-soft);
+}
+
+.tweet__text {
+  margin-top: var(--space-1);
+  white-space: pre-wrap;
+  /* Tweet aceita URL sem espaco; sem isto a palavra estoura a coluna. */
+  overflow-wrap: anywhere;
+}
+
+.tweet__actions {
+  display: flex;
+  justify-content: space-between;
+  max-width: 425px;
+  margin-top: var(--space-3);
+}

@@ -8,16 +8,9 @@ body {
   margin: 0;
   font-family: var(--font-sans);
   font-size: var(--text-md);
-  line-height: 1.55;
+  line-height: 1.4;
   color: var(--color-text);
   background-color: var(--color-canvas);
-
-  /* A grade do canvas: duas listras repetidas, uma por eixo. */
-  background-image:
-    linear-gradient(var(--color-canvas-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-canvas-grid) 1px, transparent 1px);
-  background-size: 32px 32px;
-  background-attachment: fixed;
 
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -26,13 +19,30 @@ body {
 h1,
 h2,
 h3 {
-  font-family: var(--font-mono);
-  letter-spacing: -0.02em;
   margin: 0;
+  letter-spacing: -0.01em;
 }
 
 p {
   margin: 0;
+}
+
+/* Os controles nao herdam fonte por padrao, e a interface e quase toda botao. */
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Um anel so para o teclado, em tudo que e focavel. */
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
 }
 
 code,

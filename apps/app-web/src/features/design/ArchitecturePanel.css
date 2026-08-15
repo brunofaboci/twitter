@@ -1,0 +1,52 @@
+.architecture {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.architecture__subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.architecture__requirements {
+  margin: 0;
+  padding-left: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* A grade que era o fundo do app inteiro no tema anterior. Sobrou aqui, que e
+   onde ela significa alguma coisa: e o plano de fundo de um diagrama. */
+.architecture__pipeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: transparent;
+  background-image:
+    linear-gradient(var(--color-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.architecture__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+/* O no ocupa a largura da coluna; o min-width do PipelineNode e para o
+   diagrama horizontal, que aqui nao existe. */
+.architecture__step > .node {
+  width: 100%;
+  min-width: 0;
+}

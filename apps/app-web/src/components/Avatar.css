@@ -1,0 +1,48 @@
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  object-fit: cover;
+  font-weight: 700;
+  color: var(--color-text);
+  background: var(--tint, var(--color-border-strong));
+  user-select: none;
+}
+
+.avatar--sm {
+  width: 32px;
+  height: 32px;
+  font-size: var(--text-xs);
+}
+
+.avatar--md {
+  width: 40px;
+  height: 40px;
+  font-size: var(--text-sm);
+}
+
+.avatar--lg {
+  width: 48px;
+  height: 48px;
+  font-size: var(--text-md);
+}
+
+/* Mesmo padrao de --role em PipelineNode: a cor entra por variavel para que a
+   regra de fundo acima seja uma so. */
+.avatar--tint-0 {
+  --tint: var(--avatar-tint-a);
+}
+
+.avatar--tint-1 {
+  --tint: var(--avatar-tint-b);
+}
+
+.avatar--tint-2 {
+  --tint: var(--avatar-tint-c);
+}
+
+.avatar--tint-3 {
+  --tint: var(--avatar-tint-d);
+}

@@ -1,0 +1,87 @@
+.composer {
+  display: flex;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.composer__main {
+  flex: 1;
+  min-width: 0;
+}
+
+/* O rotulo existe para o leitor de tela; na tela quem o substitui e o
+   placeholder, como no X. */
+.composer__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.composer__input {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--space-3) 0;
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--text-xl);
+  line-height: 1.4;
+  resize: none;
+  overflow: hidden;
+}
+
+.composer__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.composer__input:focus {
+  outline: none;
+}
+
+.composer__error {
+  margin-bottom: var(--space-2);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.composer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-border);
+}
+
+.composer__remaining {
+  font-size: var(--text-sm);
+  color: var(--color-warning);
+}
+
+.composer__remaining--over {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+.composer__submit {
+  padding: var(--space-2) var(--space-4);
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--color-accent);
+  color: #fff;
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.composer__submit:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.composer__submit:disabled {
+  opacity: 0.5;
+  cursor: default;
+}

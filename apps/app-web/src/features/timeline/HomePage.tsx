@@ -1,69 +1,103 @@
-import { Card } from '@/components/Card'
-import { Chip } from '@/components/Chip'
-import { PipelineNode, type NodeRole } from '@/components/PipelineNode'
+import { useCallback, useRef } from 'react'
+import { AppShell } from '@/components/AppShell'
+import { SideNav } from '@/components/SideNav'
+import { ArchitecturePanel } from '@/features/design/ArchitecturePanel'
+import { useInfiniteScroll } from '@/hooks/useInfiniteScroll'
+import { CURRENT_USER } from './api'
+import { Composer } from './Composer'
+import { TweetCard } from './TweetCard'
+import { useTimeline } from './useTimeline'
 import './HomePage.css'
 
-const SUBJECTS = ['fan-out', 'caching', 'sharding', 'message queues', 'NoSQL']
-
-const REQUIREMENTS = [
-  'Tweets de ate 280 caracteres',
-  'Seguir / deixar de seguir',
-  'Home timeline com tweets de quem o usuario segue, ordenada por tempo',
-  '300M de usuarios ativos por dia',
-  'Carga da timeline abaixo de 200ms',
-]
-
-/** O caminho de escrita: publicar um tweet nao espera o fan-out terminar. */
-const PIPELINE: Array<{
-  label: string
-  role: NodeRole
-  note?: string
-  edge?: string
-}> = [
-  { label: 'Client', role: 'client', edge: 'REQ' },
-  { label: 'App Server', role: 'compute', edge: 'ASYNC' },
-  { label: 'Message Queue', role: 'stateful', edge: 'WORK' },
-  { label: 'Worker', role: 'compute', edge: 'CACHE' },
-  { label: 'Cache', role: 'stateful', edge: 'DB' },
-  { label: 'MongoDB', role: 'stateful', note: '4sh' },
-]
-
-/**
- * Placeholder da home timeline. Renderiza os requisitos e o caminho de escrita
- * enquanto os endpoints nao existem — e serve de vitrine dos tokens.
- */
 export function HomePage() {
+  const composerRef = useRef<HTMLTextAreaElement>(null)
+  const {
+    data,
+    error,
+    fetchNextPage,
+    hasNextPage,
+    isError,
+    isFetchingNextPage,
+    isPending,
+    refetch,
+  } = useTimeline()
+
+  const loadMore = useCallback(() => {
+    if (hasNextPage && !isFetchingNextPage) void fetchNextPage()
+  }, [fetchNextPage, hasNextPage, isFetchingNextPage])
+
+  const sentinelRef = useInfiniteScroll(loadMore, hasNextPage)
+
+  const tweets = data?.pages.flatMap((page) => page.tweets) ?? []
+
   return (
-    <main className="home">
+    <AppShell
+      nav={
+        <SideNav
+          user={CURRENT_USER}
+          onCompose={() => composerRef.current?.focus()}
+        />
+      }
+      aside={<ArchitecturePanel />}
+    >
       <header className="home__header">
-        <h1>Design Twitter/X Feed</h1>
-        <Chip variant="danger">Hard</Chip>
+        <h1 className="home__title">Home</h1>
+        <div className="home__tabs">
+          {/* O feed algoritmico nao existe neste desenho: a home timeline e,
+              por definicao, os tweets de quem o usuario segue. */}
+          <span
+            className="home__tab"
+            aria-disabled="true"
+            title="Feed algoritmico nao faz parte deste exercicio"
+          >
+            Para voce
+          </span>
+          <span className="home__tab home__tab--active" aria-current="page">
+            Seguindo
+          </span>
+        </div>
       </header>
 
-      <div className="home__subjects">
-        {SUBJECTS.map((subject) => (
-          <Chip key={subject}>{subject}</Chip>
+      <Composer user={CURRENT_USER} inputRef={composerRef} />
+
+      <div className="home__feed" aria-busy={isPending}>
+        {isPending && <p className="home__status">Carregando a timeline...</p>}
+
+        {isError && (
+          <div className="home__status" role="alert">
+            <p>Nao foi possivel carregar a timeline: {error.message}</p>
+            <button
+              className="home__retry"
+              type="button"
+              onClick={() => void refetch()}
+            >
+              Tentar de novo
+            </button>
+          </div>
+        )}
+
+        {!isPending && !isError && tweets.length === 0 && (
+          <p className="home__status">
+            Nada por aqui ainda. Siga alguem, ou publique o primeiro tweet.
+          </p>
+        )}
+
+        {tweets.map((tweet) => (
+          <TweetCard key={tweet.id} tweet={tweet} />
         ))}
+
+        {/* A sentinela do scroll infinito: quando ela se aproxima da viewport,
+            a proxima pagina e buscada pelo cursor. */}
+        <div ref={sentinelRef} />
+
+        {isFetchingNextPage && (
+          <p className="home__status">Carregando mais...</p>
+        )}
+
+        {!hasNextPage && tweets.length > 0 && (
+          <p className="home__status">Voce chegou ao fim.</p>
+        )}
       </div>
-
-      <Card title="Requisitos">
-        <ul className="home__requirements">
-          {REQUIREMENTS.map((requirement) => (
-            <li key={requirement}>{requirement}</li>
-          ))}
-        </ul>
-      </Card>
-
-      <Card title="Caminho de escrita">
-        <div className="home__pipeline">
-          {PIPELINE.map(({ label, role, note, edge }) => (
-            <div className="home__pipeline-step" key={label}>
-              <PipelineNode label={label} role={role} note={note} />
-              {edge && <Chip variant="edge">{edge}</Chip>}
-            </div>
-          ))}
-        </div>
-      </Card>
-    </main>
+    </AppShell>
   )
 }

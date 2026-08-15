@@ -1,0 +1,86 @@
+.shell {
+  display: grid;
+  grid-template-columns:
+    var(--nav-width)
+    minmax(0, var(--feed-width))
+    var(--aside-width);
+  justify-content: center;
+  min-height: 100vh;
+}
+
+.shell__nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100vh;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-2) var(--space-3);
+}
+
+/* As duas hairlines que delimitam o feed. */
+.shell__main {
+  min-width: 0;
+  border-left: 1px solid var(--color-border);
+  border-right: 1px solid var(--color-border);
+}
+
+.shell__aside {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  max-height: 100vh;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  scrollbar-width: thin;
+}
+
+/* Sem espaco para os rotulos da nav: ela vira trilha de icones. */
+@media (max-width: 1350px) {
+  .shell {
+    grid-template-columns:
+      var(--nav-width-rail)
+      minmax(0, var(--feed-width))
+      var(--aside-width);
+  }
+}
+
+/* A lateral e a primeira a sair — e complemento, o feed nao. */
+@media (max-width: 1050px) {
+  .shell {
+    grid-template-columns: var(--nav-width-rail) minmax(0, var(--feed-width));
+  }
+
+  .shell__aside {
+    display: none;
+  }
+}
+
+/* No celular a nav vira barra fixa no rodape e o feed ocupa tudo. */
+@media (max-width: 800px) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .shell__nav {
+    position: fixed;
+    inset: auto 0 0 0;
+    top: auto;
+    z-index: 10;
+    height: auto;
+    justify-content: center;
+    padding: 0;
+    background: var(--color-canvas);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .shell__main {
+    border-left: none;
+    border-right: none;
+    /* Espaco para a barra do rodape nao cobrir o ultimo tweet. */
+    padding-bottom: 60px;
+  }
+}
