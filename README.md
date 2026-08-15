@@ -102,10 +102,12 @@ docker compose exec mongo mongosh --quiet --eval 'rs.status().myState'   # 1 = P
 
 ## Estado atual
 
-Esqueleto: infraestrutura, boot e pontos de extensao. Os modelos, a
-autenticacao, os endpoints e o `FanoutJob` ainda nao existem — os lugares onde
-eles entram estao marcados em [config/routes.rb](apps/app-api/config/routes.rb)
-e na secao "Estado do codigo" de [docs/architecture.md](docs/architecture.md).
+Infraestrutura, boot, pontos de extensao e os cinco modelos (`users`,
+`usernames`, `tweets`, `following`, `followers`) com validacoes, indices e
+chaves de shard. A autenticacao, os endpoints e o `FanoutJob` ainda nao existem
+— os lugares onde eles entram estao marcados em
+[config/routes.rb](apps/app-api/config/routes.rb) e na secao "Estado do codigo"
+de [docs/architecture.md](docs/architecture.md).
 
 O design system do front (canvas azul, cards navy, rotulos em monoespacada,
 cor de borda por papel do no) esta em

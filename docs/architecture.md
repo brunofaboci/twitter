@@ -161,6 +161,10 @@ Ja existe:
 - pool de Redis (`TimelineRedis`) e Sidekiq configurados, com a fila `fanout`
 - namespace `/api/v1` com controller base (erros do Mongoid traduzidos em HTTP)
   e `ApplicationDocument`, o ponto de extensao dos modelos
+- os cinco modelos da tabela acima, com validacoes, indices e `shard_key`. As
+  chaves ficam inertes ate existir um cluster shardeado de verdade — num
+  replica set `db:mongoid:shard_collections` nao tem o que fazer — entao quem
+  as protege de um erro silencioso sao os specs em `spec/models`
 - front React com roteamento, cliente HTTP, React Query e os tokens do design
   system
 - os quatro servicos (api, worker, web e a infra) em container, com alvo de dev
@@ -170,9 +174,8 @@ Ja existe:
 
 Falta:
 
-- os modelos da tabela acima (`users`, `usernames`, `tweets`, `following`,
-  `followers`), com validacoes, indices e `shard_key`
-- o grafo com escrita dupla em transacao (`Follows::Create` / `Follows::Destroy`)
+- o grafo com escrita dupla em transacao (`Follows::Create` / `Follows::Destroy`),
+  que e tambem quem mantem `followers_count` / `following_count` em dia
 - autenticacao (JWT)
 - endpoints de tweet, follow e timeline
 - `FanoutJob` e o servico de leitura da timeline

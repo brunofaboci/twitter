@@ -1,0 +1,18 @@
+# Todo arquivo de texto e checkado com LF, inclusive em clones Windows.
+#
+# Nao e preferencia de estilo: o codigo entra nos containers por bind mount, e
+# um script com CRLF quebra no shebang — `#!/bin/bash -e\r` faz o bash recusar
+# `-e\r` com "invalid option", e o container da API morre no boot. Sem esta
+# regra, `core.autocrlf=true` (o padrao do Git no Windows) reintroduz o problema
+# a cada clone.
+* text=auto eol=lf
+
+# Binarios: nunca converter.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.enc binary

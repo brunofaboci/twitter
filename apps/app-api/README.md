@@ -18,6 +18,7 @@ bin/rails db:mongoid:create_indexes   # o equivalente a "migrar": so indices
 | Caminho | Papel |
 | --- | --- |
 | [app/models/concerns/application_document.rb](app/models/concerns/application_document.rb) | base dos documentos, no lugar de um `ApplicationRecord` |
+| [app/models/](app/models/) | os cinco documentos, cada um com a sua `shard_key` |
 | [app/controllers/api/v1/base_controller.rb](app/controllers/api/v1/base_controller.rb) | erros do Mongoid traduzidos em HTTP |
 | [app/services/](app/services/) | regras de dominio (auth, follows, timeline) |
 | [config/mongoid.yml](config/mongoid.yml) | conexao; ocupa o lugar do `database.yml` |
